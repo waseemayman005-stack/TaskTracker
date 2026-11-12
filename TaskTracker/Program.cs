@@ -1,19 +1,23 @@
 ﻿
+
+
+
 using System;
-using System.Collections.Generic;
+using System.Threading.Tasks;
+using TaskTracker.Services;
+using TaskTracker.Storage;
 
 class Program
 {
-    static List<string> tasks = new List<string>();
-    static List<string> finishedTasks = new List<string>();
-
-    static void Main()
+    static async Task Main()
     {
+        TaskService service = new TaskService(new JsonTaskStore());
+
         bool running = true;
 
         while (running)
         {
-            Console.WriteLine("\n My Task List");
+            Console.WriteLine("\nMy Task List");
             Console.WriteLine("1. Add task");
             Console.WriteLine("2. Show tasks");
             Console.WriteLine("3. Finish task");
@@ -21,23 +25,27 @@ class Program
             Console.WriteLine("5. Exit");
 
             Console.Write("Choose: ");
-            string choice = validinput();
+            string choice = ValidInput();
 
             if (choice == "1")
             {
-                AddTask();
+                Console.Write("Enter task: ");
+                string title = ValidInput();
+                await service.AddTaskAsync(title);
             }
             else if (choice == "2")
             {
-                ShowTasks();
+                await service.ShowTasksAsync();
             }
             else if (choice == "3")
             {
-                FinishTask();
+                Console.Write("Enter task name: ");
+                string title = ValidInput();
+                await service.FinishTaskAsync(title);
             }
             else if (choice == "4")
             {
-                ShowFinishedTasks();
+                await service.ShowFinishedTasksAsync();
             }
             else if (choice == "5")
             {
@@ -51,7 +59,7 @@ class Program
         }
     }
 
-    static string validinput()
+    static string ValidInput()
     {
         string input = Console.ReadLine() ?? "";
 
@@ -59,68 +67,8 @@ class Program
         {
             Console.WriteLine("Input cannot be empty. Try again:");
             input = Console.ReadLine() ?? "";
-            
         }
 
         return input.Trim();
     }
-
-    static void AddTask()
-    {
-        Console.Write("Enter task: ");
-        string task = validinput();
-
-        tasks.Add(task);
-
-        Console.WriteLine("Task added!");
-    }
-
-    static void ShowTasks()
-    {
-        if (tasks.Count == 0)
-        {
-            Console.WriteLine("No tasks found.");
-        }
-        else
-        {
-            for (int i = 0; i < tasks.Count; i++)
-            {
-                Console.WriteLine(tasks[i]);
-            }
-        }
-    }
-
-    static void FinishTask()
-    {
-        Console.Write("Enter task name: ");
-        string task = validinput();
-
-        if (tasks.Contains(task))
-        {
-            tasks.Remove(task);
-            finishedTasks.Add(task);
-
-            Console.WriteLine("Task finished!");
-        }
-        else
-        {
-            Console.WriteLine("Task not found in task list!");
-        }
-    }
-
-    static void ShowFinishedTasks()
-    {
-        if (finishedTasks.Count == 0)
-        {
-            Console.WriteLine("No finished tasks.");
-        }
-        else
-        {
-            for (int i = 0; i < finishedTasks.Count; i++)
-            {
-                Console.WriteLine(finishedTasks[i]);
-            }
-        }
-    }
 }
-
