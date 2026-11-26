@@ -1,7 +1,6 @@
-﻿
-
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
 using TaskTracker.Models;
@@ -50,6 +49,19 @@ namespace TaskTracker.Storage
             await SaveFileAsync();
         }
 
+        public async Task DeleteAsync(int id)
+        {
+            await LoadAsync();
+
+            TaskItem? task = tasks.FirstOrDefault(item => item.Id == id);
+
+            if (task != null)
+            {
+                tasks.Remove(task);
+                await SaveFileAsync();
+            }
+        }
+
         private async Task SaveFileAsync()
         {
             string json = JsonSerializer.Serialize(
@@ -61,3 +73,6 @@ namespace TaskTracker.Storage
         }
     }
 }
+
+
+

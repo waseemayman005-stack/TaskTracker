@@ -11,6 +11,6 @@ namespace TaskTracker.Abstractions
         Task<IReadOnlyList<TaskItem>> GetAllAsync();
         Task AddAsync(TaskItem task);
         Task SaveAsync();
+        Task DeleteAsync(int id);
     }
 }
-
