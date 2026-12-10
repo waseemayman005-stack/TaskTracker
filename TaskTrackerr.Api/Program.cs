@@ -1,14 +1,16 @@
 
-using TaskTracker.Abstractions;
-using TaskTrackerr.Api.Services;
-using TaskTracker.Storage;
+
+using Microsoft.EntityFrameworkCore;
+using TaskTrackerr.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+var connection = builder.Configuration.GetConnectionString("TaskTracker");
 
-builder.Services.AddSingleton<ITaskStore, JsonTaskStore>();
-builder.Services.AddScoped<TaskApiService>();
+builder.Services.AddDbContext<TaskDbContext>(options =>
+    options.UseSqlite(connection));
+
+builder.Services.AddControllers();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();

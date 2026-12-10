@@ -2,8 +2,10 @@
 
 
 using Microsoft.AspNetCore.Mvc;
-using TaskTrackerr.Api.Services;
-using System.Threading.Tasks;
+using Microsoft.EntityFrameworkCore;
+using TaskTrackerr.Api.Data;
+using TaskTracker.Models;
+
 
 namespace TaskTrackerr.Api.Controllers
 {
@@ -11,26 +13,28 @@ namespace TaskTrackerr.Api.Controllers
     [Route("api/[controller]")]
     public class TasksController : ControllerBase
     {
-        private TaskApiService service;
+        private readonly TaskDbContext db;
 
-        public TasksController(TaskApiService service)
+        public TasksController(TaskDbContext db)
         {
-            this.service = service;
+            this.db = db;
         }
 
-        // Show all tasks
         [HttpGet]
         public async Task<IActionResult> GetAllTasks()
         {
-            var tasks = await service.GetAllTasksAsync();
+            var tasks = await db.Tasks
+                .AsNoTracking()
+                .OrderBy(task => task.Title)
+                .ToListAsync();
+
             return Ok(tasks);
         }
 
-        // Show one task
         [HttpGet("{id}")]
         public async Task<IActionResult> GetTaskById(int id)
         {
-            var task = await service.GetTaskByIdAsync(id);
+            var task = await db.Tasks.FindAsync(id);
 
             if (task == null)
                 return NotFound();
@@ -38,41 +42,53 @@ namespace TaskTrackerr.Api.Controllers
             return Ok(task);
         }
 
-        // Add a new task
         [HttpPost]
         public async Task<IActionResult> AddTask(TaskRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Title))
                 return BadRequest("Task title cannot be empty.");
 
-            var task = await service.AddTaskAsync(request.Title);
+            var task = new TaskItem
+            {
+                Title = request.Title.Trim(),
+                IsComplete = false,
+                CreatedAtUtc = DateTime.UtcNow
+            };
 
-            return Ok(task);
+            db.Tasks.Add(task);
+            await db.SaveChangesAsync();
+
+            return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
         }
 
-        // Update a task
         [HttpPut("{id}")]
         public async Task<IActionResult> UpdateTask(int id, TaskRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.Title))
                 return BadRequest("Task title cannot be empty.");
 
-            var task = await service.UpdateTaskAsync(id, request.Title);
+            var task = await db.Tasks.FindAsync(id);
 
             if (task == null)
                 return NotFound();
 
+            task.Title = request.Title.Trim();
+
+            await db.SaveChangesAsync();
+
             return Ok(task);
         }
 
-        // Delete a task
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteTask(int id)
         {
-            bool result = await service.DeleteTaskAsync(id);
+            var task = await db.Tasks.FindAsync(id);
 
-            if (result == false)
+            if (task == null)
                 return NotFound();
+
+            db.Tasks.Remove(task);
+            await db.SaveChangesAsync();
 
             return NoContent();
         }

@@ -1,20 +1,22 @@
-﻿
-using System.Text.Json.Serialization;
-
-namespace TaskTracker.Models
+﻿namespace TaskTracker.Models
 {
     public class TaskItem
     {
-        [JsonConstructor]
+        public TaskItem()
+        {
+        }
+
         public TaskItem(int id, string title)
         {
             Id = id;
             Title = title;
+            CreatedAtUtc = DateTime.UtcNow;
         }
 
-        public int Id { get; }
-        public string Title { get; }
-        public bool IsComplete { get; private set; }
+        public int Id { get; set; }
+        public string Title { get; set; } = "";
+        public bool IsComplete { get; set; }
+        public DateTime CreatedAtUtc { get; set; }
 
         public void MarkComplete()
         {
@@ -22,3 +24,4 @@ namespace TaskTracker.Models
         }
     }
 }
+
