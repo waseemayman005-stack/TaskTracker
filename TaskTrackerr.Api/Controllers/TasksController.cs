@@ -1,11 +1,13 @@
 ﻿
 
 
+
+
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TaskTrackerr.Api.Data;
+using TaskTrackerr.Api.DTOs;
 using TaskTracker.Models;
-
 
 namespace TaskTrackerr.Api.Controllers
 {
@@ -28,7 +30,15 @@ namespace TaskTrackerr.Api.Controllers
                 .OrderBy(task => task.Title)
                 .ToListAsync();
 
-            return Ok(tasks);
+            var result = tasks.Select(task => new TaskResponse
+            {
+                Id = task.Id,
+                Title = task.Title,
+                IsComplete = task.IsComplete,
+                CreatedAtUtc = task.CreatedAtUtc
+            }).ToList();
+
+            return Ok(result);
         }
 
         [HttpGet("{id}")]
@@ -39,7 +49,15 @@ namespace TaskTrackerr.Api.Controllers
             if (task == null)
                 return NotFound();
 
-            return Ok(task);
+            var result = new TaskResponse
+            {
+                Id = task.Id,
+                Title = task.Title,
+                IsComplete = task.IsComplete,
+                CreatedAtUtc = task.CreatedAtUtc
+            };
+
+            return Ok(result);
         }
 
         [HttpPost]
@@ -58,7 +76,15 @@ namespace TaskTrackerr.Api.Controllers
             db.Tasks.Add(task);
             await db.SaveChangesAsync();
 
-            return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, task);
+            var result = new TaskResponse
+            {
+                Id = task.Id,
+                Title = task.Title,
+                IsComplete = task.IsComplete,
+                CreatedAtUtc = task.CreatedAtUtc
+            };
+
+            return CreatedAtAction(nameof(GetTaskById), new { id = task.Id }, result);
         }
 
         [HttpPut("{id}")]
@@ -76,7 +102,15 @@ namespace TaskTrackerr.Api.Controllers
 
             await db.SaveChangesAsync();
 
-            return Ok(task);
+            var result = new TaskResponse
+            {
+                Id = task.Id,
+                Title = task.Title,
+                IsComplete = task.IsComplete,
+                CreatedAtUtc = task.CreatedAtUtc
+            };
+
+            return Ok(result);
         }
 
         [HttpDelete("{id}")]
@@ -92,10 +126,5 @@ namespace TaskTrackerr.Api.Controllers
 
             return NoContent();
         }
-    }
-
-    public class TaskRequest
-    {
-        public string Title { get; set; } = "";
     }
 }
