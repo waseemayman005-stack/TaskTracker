@@ -11,7 +11,13 @@ builder.Services.AddDbContext<TaskDbContext>(options =>
     options.UseSqlite(connection));
 
 builder.Services.AddControllers();
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("FrontEnd", policy =>
+        policy.WithOrigins("http://localhost:5500")
+            .AllowAnyHeader()
+            .AllowAnyMethod());
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -24,6 +30,7 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+app.UseCors("FrontEnd");
 
 app.UseAuthorization();
 
